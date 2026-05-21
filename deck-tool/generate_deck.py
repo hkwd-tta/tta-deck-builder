@@ -156,6 +156,26 @@ def _rect(slide, l, t, w, h, fill_color: RGBColor,
     return shape
 
 
+def _scrim(slide, l, t, w, h, color: RGBColor, alpha_pct: int):
+    """
+    Translucent rectangle used as a legibility scrim over background imagery
+    on cover/section slides. alpha_pct is 0–100 (percent opacity of the fill).
+    """
+    shape = _rect(slide, l, t, w, h, color)
+    sp = shape._element
+    spPr = sp.find(qn("p:spPr"))
+    if spPr is None:
+        return shape
+    for el in spPr.findall(qn("a:solidFill")):
+        spPr.remove(el)
+    solid = etree.SubElement(spPr, qn("a:solidFill"))
+    srgb = etree.SubElement(solid, qn("a:srgbClr"))
+    srgb.set("val", f"{color[0]:02X}{color[1]:02X}{color[2]:02X}")
+    alpha = etree.SubElement(srgb, qn("a:alpha"))
+    alpha.set("val", str(max(0, min(100, alpha_pct)) * 1000))
+    return shape
+
+
 def _box(slide, l, t, w, h):
     """Text box with zero internal margins."""
     tb = slide.shapes.add_textbox(Cm(l), Cm(t), Cm(w), Cm(h))
@@ -298,9 +318,21 @@ def _heading_pair(slide, headline: str, subline: str, x: float, w: float,
 # ═══════════════════════════════════════════════════════════════════════
 
 def build_cover(prs, s, client, year, deck_label):
-    """Dark cover: logo TL · year TR · large Poppins Bold title BL · client below."""
+    """
+    Dark cover: logo TL · year TR · large Poppins Bold title BL · client below.
+
+    Optional `image_path`: if supplied and resolvable, the image is inserted
+    full-bleed behind the title and a dark scrim (#141414 at ~62% opacity) is
+    drawn over it so the white type stays legible. Logo, year, and title
+    render unchanged on top. Used by Mode C to carry across hero imagery
+    from a source deck's cover slide.
+    """
     slide = _blank(prs)
     _bg(slide, DARK)
+    image_path = s.get("image_path")
+    if image_path:
+        _image_panel(slide, 0, 0, SLIDE_W.cm, SLIDE_H.cm, image_path, label="COVER")
+        _scrim(slide, 0, 0, SLIDE_W.cm, SLIDE_H.cm, DARK, 62)
     _logo(slide, dark_bg=True)
 
     tf = _box(slide, 20.5, 0.35, 4.0, 0.70)
@@ -321,9 +353,21 @@ def build_cover(prs, s, client, year, deck_label):
 
 
 def build_section(prs, s, client, year, deck_label):
-    """Off-white section divider: logo TL · large Poppins Bold title in lower third."""
+    """
+    Off-white section divider: logo TL · large Poppins Bold title in lower third.
+
+    Optional `image_path`: if supplied and resolvable, the image is inserted
+    full-bleed behind the title and a light scrim (#F5F5F3 at ~74% opacity) is
+    drawn over it so the black type stays legible. Logo and title render
+    unchanged on top. Used by Mode C to carry across imagery from a source
+    deck's section divider slides.
+    """
     slide = _blank(prs)
     _bg(slide, OFFWHITE)
+    image_path = s.get("image_path")
+    if image_path:
+        _image_panel(slide, 0, 0, SLIDE_W.cm, SLIDE_H.cm, image_path, label="SECTION")
+        _scrim(slide, 0, 0, SLIDE_W.cm, SLIDE_H.cm, OFFWHITE, 74)
     _logo(slide, dark_bg=False)
 
     title = s.get("title", s.get("headline", "SECTION"))
@@ -936,6 +980,10 @@ def build_full_page_data(prs, s, client, year, deck_label):
         row_h   = min(panel_h / n_rows, 1.00)
         tbl_h   = n_rows * row_h
 
+        col_widths = s.get("col_widths")
+        header_rows = set(s.get("header_rows", []) or [])
+        highlight_filled = bool(s.get("highlight_filled", False))
+
         tbl_shape = slide.shapes.add_table(
             n_rows, n_cols,
             Cm(panel_x), Cm(panel_y),
@@ -944,32 +992,51 @@ def build_full_page_data(prs, s, client, year, deck_label):
         _no_shadow(tbl_shape)
         tbl = tbl_shape.table
 
-        for ci, hdr in enumerate(headers):
-            cell = tbl.cell(0, ci)
+        if col_widths and len(col_widths) == n_cols:
+            weights = [max(float(w), 0.1) for w in col_widths]
+            total = sum(weights)
+            for ci in range(n_cols):
+                tbl.columns[ci].width = Cm(panel_w * weights[ci] / total)
+
+        def _style_header_cell(cell, text):
             cell.fill.solid()
             cell.fill.fore_color.rgb = TABLE_H
             cell.margin_left = Cm(0.20)
             p = cell.text_frame.paragraphs[0]
             run = p.runs[0] if p.runs else p.add_run()
-            run.text = hdr.upper()
+            run.text = str(text).upper()
             run.font.name = POPPINS
             run.font.size = Pt(9)
             run.font.bold = True
             run.font.color.rgb = WHITE
 
+        for ci, hdr in enumerate(headers):
+            _style_header_cell(tbl.cell(0, ci), hdr)
+
         for ri, row in enumerate(rows):
+            if ri in header_rows:
+                for ci in range(n_cols):
+                    val = row[ci] if ci < len(row) else ""
+                    _style_header_cell(tbl.cell(ri + 1, ci), val)
+                continue
             fill_c = TABLE_R if ri % 2 == 0 else WHITE
             for ci, val in enumerate(row[:n_cols]):
                 cell = tbl.cell(ri + 1, ci)
-                cell.fill.solid()
-                cell.fill.fore_color.rgb = fill_c
+                if highlight_filled and str(val).strip():
+                    cell.fill.solid()
+                    cell.fill.fore_color.rgb = BLUE
+                    text_color = WHITE
+                else:
+                    cell.fill.solid()
+                    cell.fill.fore_color.rgb = fill_c
+                    text_color = BLACK
                 cell.margin_left = Cm(0.20)
                 p = cell.text_frame.paragraphs[0]
                 run = p.runs[0] if p.runs else p.add_run()
                 run.text = str(val)
                 run.font.name = POPPINS
                 run.font.size = Pt(FS_CARD_B)
-                run.font.color.rgb = BLACK
+                run.font.color.rgb = text_color
     else:
         _image_panel(slide, panel_x, panel_y, panel_w, panel_h,
                      s.get("image_path"), label="CONTENT")
@@ -1261,6 +1328,193 @@ def build_our_team(prs, s, client, year, deck_label):
     _footer(slide, client, year, deck_label, dark=False)
 
 
+def build_freeform(prs, s, client, year, deck_label):
+    """
+    Brand-locked fallback used by Mode C (reformatting an existing .pptx) when
+    a source slide's content shape does not match any of the 20 named templates.
+
+    Frame (always rendered, even when interior is sparse):
+      • White bg
+      • Eyebrow (MANDATORY — supplied by the skill; inferred if source lacked one)
+      • Optional Poppins Bold headline + Kaisei subline pair (narrow heading area)
+      • Footer (MANDATORY)
+
+    Interior — driven by `elements: [...]`:
+      Each element is one of:
+        { "kind": "text",  "text": "...", "heading": "(optional sub-heading)" }
+        { "kind": "image", "image_path": "/abs/path" }
+        { "kind": "table", "headers": [...], "rows": [[...]] }
+
+    Layout rule (simple and predictable):
+      - If at least one image element exists AND at least one text/table element
+        exists → two-column split. Text/tables stack in the LEFT column
+        (10.94 cm wide). Images stack in the RIGHT column (12.7 cm wide,
+        full-bleed-to-edge — same panel x as content_right_half).
+      - If only text/tables → full-width single column (23.8 cm).
+      - If only images → grid the right-column geometry: 1 image = full panel,
+        2 images = stacked halves, 3+ = 2-column grid that wraps.
+    """
+    slide = _blank(prs)
+    _bg(slide, WHITE)
+
+    elements = s.get("elements", []) or []
+    columns_spec = s.get("columns")
+    text_like = [e for e in elements if e.get("kind") in ("text", "table")]
+    image_like = [e for e in elements if e.get("kind") == "image"]
+
+    has_headline = bool(s.get("headline") or s.get("subline"))
+
+    # ── Frame: eyebrow + (optional) heading pair + footer ─────────────
+    eyebrow_w = G["cw"] if not image_like or not text_like else (12.7 - G["ml"] - 0.17)
+    # Eyebrow sits over the text column when in split mode; full width otherwise.
+    if image_like and text_like:
+        text_x = G["ml"]
+        text_w = 12.7 - G["ml"] - 0.96     # 10.94 — matches content_right_half
+        img_x  = 12.7
+        img_w  = 12.7
+    elif image_like and not text_like:
+        text_x = G["ml"]; text_w = G["cw"]
+        img_x  = G["ml"]; img_w = G["cw"]
+    else:
+        text_x = G["ml"]; text_w = G["cw"]
+        img_x  = G["ml"]; img_w = 0.0
+
+    _eyebrow(slide, s.get("eyebrow_bold", ""), s.get("eyebrow_regular", ""),
+             dark=False, x=G["ml"], w=text_w if (image_like and text_like) else G["cw"])
+
+    if has_headline:
+        _heading_pair(slide, s.get("headline", ""), s.get("subline", ""),
+                      x=text_x, w=text_w, wide=(not (image_like and text_like)))
+
+    # Vertical band available for elements
+    content_top = G["content_y"] if has_headline else (G["eyebrow_y"] + G["eyebrow_h"] + 0.30)
+    content_bot = G["footer_y"] - 0.20
+    content_h   = content_bot - content_top
+
+    # ── Interior layout ───────────────────────────────────────────────
+
+    def _render_text(x, y, w, h, item):
+        heading = item.get("heading", "")
+        body    = item.get("text", "")
+        tf = _box(slide, x, y, w, h)
+        first = True
+        if heading:
+            p = _para(tf, first=True, line_spacing=1.1)
+            _run(p, heading, font=POPPINS, size=FS_CARD_H, bold=True, color=BLACK)
+            first = False
+        if body:
+            p = _para(tf, first=first, line_spacing=1.3, sp_before=2 if not first else 0)
+            _run(p, body, font=POPPINS, size=FS_BODY, color=BLACK)
+
+    def _render_table(x, y, w, h, item):
+        headers = item.get("headers") or []
+        rows    = item.get("rows") or []
+        if not headers and not rows:
+            return
+        # Promote first row to header if no explicit headers.
+        if not headers and rows:
+            headers, rows = rows[0], rows[1:]
+        n_rows = len(rows) + 1
+        n_cols = max(len(headers), 1)
+        row_h  = min(h / n_rows, 0.90)
+        tbl_h  = n_rows * row_h
+        tbl_shape = slide.shapes.add_table(n_rows, n_cols,
+                                           Cm(x), Cm(y), Cm(w), Cm(tbl_h))
+        _no_shadow(tbl_shape)
+        tbl = tbl_shape.table
+        for ci, hdr in enumerate(headers):
+            cell = tbl.cell(0, ci)
+            cell.fill.solid(); cell.fill.fore_color.rgb = TABLE_H
+            cell.margin_left = Cm(0.20)
+            p = cell.text_frame.paragraphs[0]
+            run = p.runs[0] if p.runs else p.add_run()
+            run.text = str(hdr).upper()
+            run.font.name = POPPINS; run.font.size = Pt(9)
+            run.font.bold = True; run.font.color.rgb = WHITE
+        for ri, row in enumerate(rows):
+            fill_c = TABLE_R if ri % 2 == 0 else WHITE
+            for ci in range(n_cols):
+                val = row[ci] if ci < len(row) else ""
+                cell = tbl.cell(ri + 1, ci)
+                cell.fill.solid(); cell.fill.fore_color.rgb = fill_c
+                cell.margin_left = Cm(0.20)
+                p = cell.text_frame.paragraphs[0]
+                run = p.runs[0] if p.runs else p.add_run()
+                run.text = str(val)
+                run.font.name = POPPINS
+                run.font.size = Pt(FS_CARD_B)
+                run.font.color.rgb = BLACK
+
+    def _stack(items, x, w, top, total_h, gap=0.30):
+        """Stack items vertically with equal heights and a small gap between."""
+        if not items:
+            return
+        n = len(items)
+        item_h = max((total_h - gap * (n - 1)) / n, 0.5)
+        for i, item in enumerate(items):
+            y = top + i * (item_h + gap)
+            kind = item.get("kind")
+            if kind == "text":
+                _render_text(x, y, w, item_h, item)
+            elif kind == "table":
+                _render_table(x, y, w, item_h, item)
+            elif kind == "image":
+                _image_panel(slide, x, y, w, item_h,
+                             item.get("image_path"), label="IMAGE")
+
+    if columns_spec:
+        widths = [max(float(c.get("width", 1)), 0.1) for c in columns_spec]
+        total_w = sum(widths)
+        gap = 0.40
+        available = G["cw"] - gap * (len(columns_spec) - 1)
+        col_x = G["ml"]
+        for i, col in enumerate(columns_spec):
+            col_w = available * widths[i] / total_w
+            _stack(col.get("elements", []) or [], col_x, col_w, content_top, content_h)
+            col_x += col_w + gap
+    elif image_like and text_like:
+        # Two-column split.
+        # Images take the full right-column height (panel goes edge to edge, like
+        # content_right_half) so visuals breathe.
+        _stack(text_like,  text_x, text_w, content_top, content_h)
+        if len(image_like) == 1 and image_like[0].get("kind") == "image":
+            # Full-bleed right panel (top:0 → bottom edge) to match the existing
+            # half-panel layouts when there's a single hero image.
+            _image_panel(slide, img_x, 0, img_w, SLIDE_H.cm,
+                         image_like[0].get("image_path"), label="IMAGE")
+        else:
+            _stack(image_like, img_x, img_w, content_top, content_h)
+    elif image_like and not text_like:
+        # Grid the images across the full content area.
+        n = len(image_like)
+        if n == 1:
+            _image_panel(slide, G["ml"], content_top, G["cw"], content_h,
+                         image_like[0].get("image_path"), label="IMAGE")
+        elif n == 2:
+            half = (G["cw"] - 0.30) / 2
+            for i, item in enumerate(image_like):
+                _image_panel(slide, G["ml"] + i * (half + 0.30),
+                             content_top, half, content_h,
+                             item.get("image_path"), label="IMAGE")
+        else:
+            cols = 2
+            rows = (n + cols - 1) // cols
+            cell_w = (G["cw"] - 0.30 * (cols - 1)) / cols
+            cell_h = (content_h - 0.30 * (rows - 1)) / rows
+            for i, item in enumerate(image_like):
+                r, c = divmod(i, cols)
+                _image_panel(slide,
+                             G["ml"] + c * (cell_w + 0.30),
+                             content_top + r * (cell_h + 0.30),
+                             cell_w, cell_h,
+                             item.get("image_path"), label="IMAGE")
+    else:
+        # Text/table only — full width stack.
+        _stack(text_like, G["ml"], G["cw"], content_top, content_h)
+
+    _footer(slide, client, year, deck_label, dark=False)
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # BRIEF PARSER  (Claude API)
 # ═══════════════════════════════════════════════════════════════════════
@@ -1315,7 +1569,7 @@ RULES:
                table | stats | closing |
                image_right_third | image_left_third | content_right_half |
                content_left_half | full_page_data | timeline | block_list |
-               our_team",
+               our_team | freeform",
 
       "eyebrow_bold":    "CATEGORY WORD",
       "eyebrow_regular": "descriptor phrase",
@@ -1376,7 +1630,13 @@ RULES:
       "left_label":  "(our_team) heading for left panel — defaults to CORE TEAM",
       "right_label": "(our_team) heading for right panel — defaults to EXTENDED TEAM",
       "right_subheading": "(our_team, no extended_team) subhead for the right copy block",
-      "right_body":  "(our_team, no extended_team) body copy for the right block, max 60 words"
+      "right_body":  "(our_team, no extended_team) body copy for the right block, max 60 words",
+
+      "elements": [
+        { "kind": "text",  "heading": "(optional)", "text": "preserved body copy" },
+        { "kind": "image", "image_path": "/abs/path/to/extracted.png" },
+        { "kind": "table", "headers": ["..."], "rows": [["..."]] }
+      ]
     }
   ]
 }
@@ -1421,6 +1681,13 @@ RULES:
                       description, auto-generated initials avatar). Right = either a second
                       `extended_team` list, OR a `right_subheading` + `right_body` copy block.
                       Use for credentials, team intros, capability summaries.
+  freeform          → MODE-C FALLBACK ONLY. Brand-locked frame (eyebrow + footer mandatory,
+                      optional headline pair). Interior driven by `elements` array — each
+                      element is {kind: "text"|"image"|"table", ...}. Auto-laid out:
+                      text/tables in the left column (10.94 cm), images full-bleed in the
+                      right column (12.7 cm). Use ONLY when reformatting a source slide whose
+                      content shape does not match any other template. Never reach for
+                      freeform when authoring a new deck — pick a specific template instead.
 
 ━━━ CLIENT FIELD RULE ━━━
 
@@ -1505,6 +1772,8 @@ BUILDERS = {
     "timeline":           build_timeline,
     "block_list":         build_block_list,
     "our_team":           build_our_team,
+    # ── added for Mode C reformat fallback ─────────────────────────────
+    "freeform":           build_freeform,
 }
 
 

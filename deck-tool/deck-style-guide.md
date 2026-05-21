@@ -73,6 +73,9 @@ Card / box internal padding: **0.28 cm** on all sides.
 
 ## 3. Slide types
 
+> The script supports **21 slide types** total — 20 brand-locked templates (3.1–3.19, plus image-third / half / data variants) and one Mode-C-only fallback (3.20 `freeform`). Freeform exists solely to preserve source content from `extract_pptx.py` that doesn't fit any other template; it must never be used when authoring a new deck from scratch.
+
+
 Twenty slide types are supported by `generate_deck.py`.
 
 **Original 12:**
@@ -316,6 +319,26 @@ Content rules: Slide-level `subheading` ≤10 words. Block SUBHEADING is 2–4 w
 - **Footer present**
 
 Content rules: up to 5 members per panel; description max 12 words per person. `right_body` max ~60 words if used.
+
+### 3.20 Freeform — **Mode C reformat fallback only**
+**Used by the deck skill's Mode C (reformat an existing .pptx) when a source slide's content shape doesn't match any of templates 3.1–3.19. Not for new authoring.**
+
+- Background: white
+- **Eyebrow** at the standard top-left position (MANDATORY) — supplied by the skill, inferred from source content if the original deck had no eyebrow
+- **Optional heading pair** — if rendered, uses the narrow heading area in two-column mode (left text column) or the wide heading area (full-width text-only mode). Headline pair is skipped when the source slide has no heading.
+- **Interior layout** driven by an `elements: [...]` array. Three element kinds:
+  - `{kind: "text",  text, heading?}` — heading rendered Poppins Bold 12pt; body Poppins Regular 10pt, line-spacing 1.3.
+  - `{kind: "image", image_path}`     — full-bleed within its allotted cell.
+  - `{kind: "table", headers, rows}`  — same styling as `3.10 Table` (dark header row `#1A1A1A`, alternating `#F7F7F7` body rows).
+- **Layout selection** (chosen by `build_freeform()`):
+  - **Both text and image elements present** → two-column split. Text/tables stack in the LEFT column at `x = 0.80, w = 10.94 cm`. A single image fills the RIGHT panel full-bleed `x = 12.70, w = 12.70 cm, top:0 → bottom`. Multiple images stack evenly in the right column within the content band (`y = 5.30 → 13.25`).
+  - **Text-only** → full content width (`x = 0.80, w = 23.80 cm`), stacked.
+  - **Image-only** → 1 image fills the full content band; 2 images split it horizontally (with a 0.30 cm gap); 3+ wrap into a 2-column grid.
+- **Footer present** (MANDATORY)
+
+Content rules: keep `elements` to ≤6 per slide. Each text block max ~80 words (legibility cap after auto-layout). The interior is intentionally permissive — the brand-locked frame (eyebrow + footer + type/colour) does the brand-fidelity work. Any new spec field that doesn't fit a more specific template lives here.
+
+**Hard rule:** never reach for `freeform` when authoring (Mode A or B). If a Mode A/B slide doesn't fit any other template, the right answer is to reshape the content into one of 3.1–3.19, not to use freeform.
 
 ---
 
