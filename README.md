@@ -31,11 +31,11 @@ You need two things on your machine:
 Open Claude Code, then in the chat box paste:
 
 ```
-/plugin marketplace add <YOUR-GITHUB-ORG>/tta-deck-builder
+/plugin marketplace add hkwd-tta/tta-deck-builder
 /plugin install tta-deck-builder@tta-internal
 ```
 
-That's it. Replace `<YOUR-GITHUB-ORG>` with the actual GitHub org (e.g. `the-thoughtful-agency`).
+That's it. Replace `hkwd-tta` with the actual GitHub org (e.g. `the-thoughtful-agency`).
 
 > **Private repo?** You'll be prompted to authenticate with GitHub once — accept and you're done. After that the plugin updates automatically whenever a new version is pushed.
 
