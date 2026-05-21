@@ -1,0 +1,9 @@
+{
+  "name": "tta-deck-builder",
+  "description": "The Thoughtful Agency deck builder. Plan and generate brand-locked PowerPoint decks from a conversation. 20 slide templates, mandatory headline pair, hard 35% template variety cap, automatic Google Slides upload path. Includes the canonical TTA brand reference (design.md) and the deck implementation spec.",
+  "version": "1.0.0",
+  "author": {
+    "name": "The Thoughtful Agency"
+  },
+  "license": "proprietary"
+}

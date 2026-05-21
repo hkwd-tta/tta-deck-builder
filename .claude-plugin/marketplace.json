@@ -1,0 +1,14 @@
+{
+  "name": "tta-internal",
+  "description": "The Thoughtful Agency internal Claude Code plugins.",
+  "owner": {
+    "name": "The Thoughtful Agency"
+  },
+  "plugins": [
+    {
+      "name": "tta-deck-builder",
+      "source": ".",
+      "description": "Plan and generate brand-locked TTA presentation decks from a conversation."
+    }
+  ]
+}

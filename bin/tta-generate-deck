@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# ─────────────────────────────────────────────────────────────────────────
+# tta-generate-deck — plugin-aware wrapper for generate_deck.py
+#
+# Resolves its own location, finds the bundled Python script and
+# requirements.txt, and either runs a dependency self-check or forwards
+# all args to the generator.
+#
+# Usage:
+#   tta-generate-deck --check-deps             # auto-install missing deps
+#   tta-generate-deck --json spec.json --no-upload
+#   tta-generate-deck "brief text" --no-upload
+# ─────────────────────────────────────────────────────────────────────────
+
+set -euo pipefail
+
+# Resolve the directory containing this script, following symlinks.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+    DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
+    SOURCE="$(readlink "$SOURCE")"
+    [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$( cd -P "$( dirname "$SOURCE" )" && pwd )"
+PLUGIN_ROOT="$( dirname "$SCRIPT_DIR" )"
+GENERATOR="$PLUGIN_ROOT/deck-tool/generate_deck.py"
+REQUIREMENTS="$PLUGIN_ROOT/deck-tool/requirements.txt"
+
+# ── Helpers ──────────────────────────────────────────────────────────────
+
+die() {
+    echo "tta-generate-deck: $1" >&2
+    exit 1
+}
+
+# Pick a Python interpreter — prefer python3, fall back to python.
+PYTHON_BIN=""
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)' 2>/dev/null; then
+            PYTHON_BIN="$candidate"
+            break
+        fi
+    fi
+done
+
+if [ -z "$PYTHON_BIN" ]; then
+    die "Python 3.8+ is required but not found. Install from python.org or 'brew install python3' on macOS, then try again."
+fi
+
+# ── --check-deps: ensure python-pptx + lxml are importable ──────────────
+
+check_deps() {
+    if "$PYTHON_BIN" -c 'import pptx, lxml' 2>/dev/null; then
+        echo "✓ Python dependencies already installed."
+        return 0
+    fi
+
+    echo "Installing Python dependencies (one-time, ~10 seconds)..."
+    if ! command -v pip3 >/dev/null 2>&1 && ! "$PYTHON_BIN" -m pip --version >/dev/null 2>&1; then
+        die "pip is not available. Install pip for your Python and re-run."
+    fi
+
+    # Prefer python -m pip for portability; --user keeps it off the system path.
+    if "$PYTHON_BIN" -m pip install --user --quiet -r "$REQUIREMENTS"; then
+        echo "✓ Dependencies installed."
+    else
+        die "pip install failed. Try manually: $PYTHON_BIN -m pip install -r \"$REQUIREMENTS\""
+    fi
+}
+
+# ── Dispatch ─────────────────────────────────────────────────────────────
+
+if [ $# -gt 0 ] && [ "$1" = "--check-deps" ]; then
+    check_deps
+    exit 0
+fi
+
+# Sanity: confirm the generator exists.
+[ -f "$GENERATOR" ] || die "generate_deck.py not found at $GENERATOR. Plugin install may be corrupt."
+
+# Pre-flight: verify deps before invoking, with a helpful one-liner if missing.
+if ! "$PYTHON_BIN" -c 'import pptx, lxml' 2>/dev/null; then
+    echo "Dependencies missing. Running self-install..."
+    check_deps
+fi
+
+exec "$PYTHON_BIN" "$GENERATOR" "$@"
