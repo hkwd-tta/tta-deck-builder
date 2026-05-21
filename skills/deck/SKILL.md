@@ -24,8 +24,9 @@ If any guidance in this file disagrees with the above, those win.
 4. **The `client` field is empty for internal decks.** Never set it to "The Thoughtful Agency" or any agency-name variation — the footer adds the agency name automatically and will duplicate it.
 5. **Banned vocabulary is non-negotiable.** Never write: *synergy · leverage · unlock · disrupt · revolutionary · game-changing · best-in-class · world-class · seamless · curated · journey · solutions · ROI-driven*. No exclamation marks anywhere in deck copy.
 6. **Headline pair structure is non-negotiable.** Every content/callout/stats/table slide has BOTH `headline` (Poppins Bold, punchy, 3–6 words, NO closing dot) AND `subline` (Kaisei Decol, elegant elaboration, 3–7 words, NO closing dot — the script adds the blue full stop). Both sentence case.
-7. **Template variety is non-negotiable.** A deck must use a MIX of templates. **No single slide type may exceed 35 % of the slides in a deck** (for a 10-slide deck: max 3 instances of one type). In any deck of 6+ slides, beyond cover + closing, use **at least 4 different** content slide types. `content_split` has been historically overused — only reach for it when the slide genuinely needs left heading + body + 2–3 right-side blocks. For everything else, pick a more specific template (§4.13–4.20). Audit the slide list at §3.2 before asking for sign-off — if any one type appears more than the cap, swap some instances.
-8. **If unsure about a rule, read `design.md` rather than guessing.**
+7. **Eyebrow header is mandatory on every slide except `cover`, `section`, and `closing`.** Always supply both `eyebrow_bold` (blue Poppins Bold, ALL CAPS) and `eyebrow_regular` (black/white Poppins Regular, ALL CAPS) — never leave them out, never leave them empty. The skill must include them in **every** Mode A placeholder slide that supports them, and **every** Mode B authored slide that supports them. Cover, section, and closing are the only exceptions because their layouts have no eyebrow lane.
+8. **Template variety is non-negotiable.** A deck must use a MIX of templates. **No single slide type may exceed 35 % of the slides in a deck** (for a 10-slide deck: max 3 instances of one type). In any deck of 6+ slides, beyond cover + closing, use **at least 4 different** content slide types. `content_split` has been historically overused — only reach for it when the slide genuinely needs left heading + body + 2–3 right-side blocks. For everything else, pick a more specific template (§4.13–4.20). Audit the slide list at §3.2 before asking for sign-off — if any one type appears more than the cap, swap some instances.
+9. **If unsure about a rule, read `design.md` rather than guessing.**
 
 ---
 
@@ -108,7 +109,7 @@ Get explicit user sign-off on the sequence. Accept edits and iterate. **Only gen
 
 The script supports **20 slide types**. Each entry below covers visual character, best/avoid uses, the required JSON fields, content limits, and the Mode A placeholder pattern. (For exact cm dimensions and grid maths, see [deck-style-guide.md](../../deck-tool/deck-style-guide.md).)
 
-> **Universal rules** — Headline pair structure (`headline` then `subline`) is mandatory on `callout_dark`, `callout_light`, `content_*`, `image_*`, `stats`, `table`, `timeline`, `block_list`, `our_team`, and `full_page_data`. Eyebrow labels are optional but useful as a slide-level signpost (`eyebrow_bold` blue + `eyebrow_regular` regular, both ALL CAPS).
+> **Universal rules** — Headline pair structure (`headline` then `subline`) is mandatory on `callout_dark`, `callout_light`, `content_*`, `image_*`, `stats`, `table`, `timeline`, `block_list`, `our_team`, and `full_page_data`. **Eyebrow header is mandatory on every slide except `cover`, `section`, and `closing`** (§1.7). Always supply `eyebrow_bold` (blue Poppins Bold, ALL CAPS, 1–3 words — a category word like `BRAND` / `STRATEGY` / `RESULTS`) AND `eyebrow_regular` (Poppins Regular, ALL CAPS, 2–5 words — a descriptor phrase). Together they read as a single line, e.g. `STRATEGY — how we plan`. Mode A placeholder pattern: `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`.
 >
 > **Choosing a template — quick decision tree:**
 > - Heading + one supporting image → `image_right_third` / `image_left_third`
@@ -150,7 +151,7 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Avoid for** — Dense content. Long copy. Multi-point ideas (split into multiple callouts or a `content_split`).
 - **Required fields** — `type: "callout_dark"`, `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`. Optional `body` ≤35 words.
 - **Limits** — Headline 3–6 words, subline 3–7 words, body ≤35 words.
-- **Mode A placeholder** — `headline: "[POPPINS BOLD LINE 1 — 3–6 WORDS]"`, `subline: "[KAISEI LINE 2 — 3–7 WORDS]"`, `body: "[OPTIONAL — MAX 35 WORDS]"`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline: "[POPPINS BOLD LINE 1 — 3–6 WORDS]"`, `subline: "[KAISEI LINE 2 — 3–7 WORDS]"`, `body: "[OPTIONAL — MAX 35 WORDS]"`.
 
 ### 4.4 `callout_light`
 
@@ -166,18 +167,18 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Visual** — Light bg, left panel = headline pair + supporting body (≤35 words), right panel = 2–3 evidence blocks each with heading + `TAKEAWAY:` / `OPPORTUNITY:` / `THE THOUGHTFUL WAY:` label + body. Footer present.
 - **Best for** — Default content slide. About-us, services intro, case-study walkthrough, differentiators.
 - **Avoid for** — Pure number moments (use `stats`), 4+ parallel points (use `content_2x2` or `content_4col`).
-- **Required fields** — `headline`, `subline`, optional `body`, `right_blocks` (array of `{heading, label, body}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `body`, `right_blocks` (array of `{heading, label, body}`).
 - **Limits** — Max 3 right-blocks. Each block: heading 4–7 words, body ≤25 words.
-- **Mode A placeholder** — `right_blocks` array with 3 entries: `{ heading: "[BLOCK HEADING]", label: "TAKEAWAY", body: "[MAX 25 WORDS]" }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, plus `right_blocks` array with 3 entries: `{ heading: "[BLOCK HEADING]", label: "TAKEAWAY", body: "[MAX 25 WORDS]" }`.
 
 ### 4.6 `content_3col`
 
 - **Visual** — Light bg, full-width headline pair top, 3 numbered cards `#EBEBEB` below. Footer present.
 - **Best for** — 3 pillars, 3 services, 3 steps, 3 phases.
 - **Avoid for** — 4+ points (use `content_4col` or `content_2x2`).
-- **Required fields** — `headline`, `subline`, `columns` (array of `{heading, body, optional bullets}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, `columns` (array of `{heading, body, optional bullets}`).
 - **Limits** — Exactly 3 columns. Column body ≤25 words, max 3 bullets ≤10 words each.
-- **Mode A placeholder** — 3 columns: `{ heading: "[COLUMN HEADING]", body: "[MAX 25 WORDS]" }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, plus 3 columns: `{ heading: "[COLUMN HEADING]", body: "[MAX 25 WORDS]" }`.
 
 ### 4.7 `content_4col`
 
@@ -192,36 +193,36 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Visual** — Light bg, full-width headline pair top, 4 boxes in a 2×2 grid below. Footer present.
 - **Best for** — 4-item comparisons, 4-quadrant frameworks (e.g. effort/impact), 4 process steps where order matters less than the four-ness.
 - **Avoid for** — Sequenced steps (use `content_4col` so the order reads left to right).
-- **Required fields** — `headline`, `subline`, `boxes` (array of 4 `{heading, body}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, `boxes` (array of 4 `{heading, body}`).
 - **Limits** — Exactly 4 boxes. Box body ≤20 words.
-- **Mode A placeholder** — 4 boxes: `{ heading: "[BOX HEADING]", body: "[MAX 20 WORDS]" }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, plus 4 boxes: `{ heading: "[BOX HEADING]", body: "[MAX 20 WORDS]" }`.
 
 ### 4.9 `content_list`
 
 - **Visual** — Light bg, full-width headline pair top, 4 columns of headed bullet lists below. Footer present.
 - **Best for** — Weekly/monthly plans, quarterly milestones, multi-track timelines, agendas.
 - **Avoid for** — Conceptual frameworks (use `content_2x2` or `content_4col`).
-- **Required fields** — `headline`, `subline`, `columns` (array of `{heading, optional subheading, bullets}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, `columns` (array of `{heading, optional subheading, bullets}`).
 - **Limits** — Max 4 columns, max 4 bullets per column, ≤10 words per bullet.
-- **Mode A placeholder** — 4 columns: `{ heading: "[WEEK/MONTH]", bullets: ["[ITEM 1]", "[ITEM 2]", "[ITEM 3]"] }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, plus 4 columns: `{ heading: "[WEEK/MONTH]", bullets: ["[ITEM 1]", "[ITEM 2]", "[ITEM 3]"] }`.
 
 ### 4.10 `stats`
 
 - **Visual** — Dark `#141414`, white text, single oversized metric centred (44pt Poppins stat + 44pt Kaisei context). Footer present.
 - **Best for** — Landing a single headline number (CTR lift, revenue, audience growth, NPS).
 - **Avoid for** — Multi-stat comparisons (use a `table` or two adjacent `stats` slides).
-- **Required fields** — `type: "stats"`, `headline`, `subline` (smaller eyebrow line above), `stat`, `context`.
+- **Required fields** — `type: "stats"`, `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, `stat`, `context`.
 - **Limits** — `stat` is short (`42%`, `2.4×`, `$1.2M`), `context` ≤7 words.
-- **Mode A placeholder** — `stat: "[NUMBER]"`, `context: "[CONTEXT — MAX 7 WORDS]"`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, `stat: "[NUMBER]"`, `context: "[CONTEXT — MAX 7 WORDS]"`.
 
 ### 4.11 `table`
 
 - **Visual** — Light bg, left panel = headline pair + body, right panel = data table with dark header row `#1A1A1A` and alternating row `#F7F7F7`. Footer present.
 - **Best for** — Campaign plans, budgets, deliverables matrices, pricing tiers.
 - **Avoid for** — Anything where the prose tells the story better than the grid (use `content_split`).
-- **Required fields** — `headline`, `subline`, optional `body`, `table: {headers: [...], rows: [[...], ...]}`.
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `body`, `table: {headers: [...], rows: [[...], ...]}`.
 - **Limits** — Keep to ≤4 columns and ≤6 rows for legibility.
-- **Mode A placeholder** — `headers: ["[COL 1]", "[COL 2]", "[COL 3]"]`, `rows: [["[VAL]", "[VAL]", "[VAL]"], ...]`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, plus `headers: ["[COL 1]", "[COL 2]", "[COL 3]"]`, `rows: [["[VAL]", "[VAL]", "[VAL]"], ...]`.
 
 ### 4.12 `closing`
 
@@ -237,9 +238,9 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Visual** — White bg, text on left two-thirds, full-bleed image on the right ⅓ (8.91 × 14.29 cm, edge to edge). Footer present.
 - **Best for** — Feature spotlight, hero story with one strong supporting image. Replaces `content_split` when the right column would just be one supporting image rather than evidence blocks.
 - **Avoid for** — Multi-point content (use `content_split` or a card layout).
-- **Required fields** — `headline`, `subline`, optional `body`, optional `image_path` (placeholder rendered if absent).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `body`, optional `image_path` (placeholder rendered if absent).
 - **Limits** — `body` ≤35 words.
-- **Mode A placeholder** — `headline`, `subline`, `body` placeholders; omit `image_path` so the placeholder rectangle renders.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, `body` placeholders; omit `image_path` so the placeholder rectangle renders.
 
 ### 4.14 `image_left_third`
 
@@ -251,9 +252,9 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Visual** — White bg, text on the left half (~11 cm wide), full-bleed content panel on the right half (12.72 × 14.29 cm). Footer present.
 - **Best for** — Hero visual paired with copy — screenshots, dashboards, big product imagery where the visual deserves equal weight to the words.
 - **Avoid for** — Decorative images with little narrative weight (use `image_right_third` instead).
-- **Required fields** — `headline`, `subline`, optional `body`, optional `image_path`.
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `body`, optional `image_path`.
 - **Limits** — `body` ≤35 words.
-- **Mode A placeholder** — Same shape as 4.13. Omit `image_path`.
+- **Mode A placeholder** — Same shape as 4.13 — include `eyebrow_bold` + `eyebrow_regular`. Omit `image_path`.
 
 ### 4.16 `content_left_half`
 
@@ -265,27 +266,27 @@ The script supports **20 slide types**. Each entry below covers visual character
 - **Visual** — White bg, eyebrow + **single-line headline** (Poppins Bold 28pt — no Kaisei subline, no blue full stop), then **one full-width panel** below (23.8 × 10.21 cm) for a chart, dashboard, diagram, or full-page table. Footer present.
 - **Best for** — Full-page chart, complex flow diagram, KPI dashboard screenshot, large data table.
 - **Avoid for** — Anything that already fits in a smaller card. Don't use as a placeholder for "I'll add an image later" — use `image_right_third` or `content_right_half` for that.
-- **Required fields** — `headline` only (no `subline` — this is the only content slide type that uses a single-line headline), then EITHER `image_path` OR `table: {headers, rows}` (or neither — placeholder will render).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline` only (no `subline` — this is the only content slide type that uses a single-line headline), then EITHER `image_path` OR `table: {headers, rows}` (or neither — placeholder will render).
 - **Limits** — `headline` 3–6 words. If `table`: keep ≤6 columns, ≤10 rows for legibility at full bleed.
-- **Mode A placeholder** — `headline: "[HEADLINE — 3–6 WORDS]"`; omit both `image_path` and `table` so the placeholder rectangle renders. Any `subline` field passed in is silently ignored.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline: "[HEADLINE — 3–6 WORDS]"`; omit both `image_path` and `table` so the placeholder rectangle renders. Any `subline` field passed in is silently ignored.
 
 ### 4.18 `timeline`
 
 - **Visual** — White bg, wide heading pair top, optional one-line `subheading` in **Poppins Regular 10pt** beneath the heading pair, horizontal blue line at y ≈ 5.28 with **blue circle markers** (`0.34 cm` diameter) above 3–5 numbered cards (`01`–`05`) sitting on a grey card row. Footer present.
 - **Best for** — Process steps, phased rollouts, quarterly roadmaps — anywhere the order matters as a time/phase sequence.
 - **Avoid for** — Non-sequential lists (use `content_3col` / `content_4col`) or 6+ items (split across two slides).
-- **Required fields** — `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `items` (array of `{subheading, body?, bullets?}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `items` (array of `{subheading, body?, bullets?}`).
 - **Limits** — 3–5 items. Slide-level `subheading` ≤10 words. Item `subheading` 2–5 words (rendered in Kaisei inside each card). Body ≤20 words OR up to 3 bullets ≤10 words each.
-- **Mode A placeholder** — `subheading: "[ONE-LINE DESCRIPTOR]"` plus 4 items: `{ subheading: "[STEP HEADING]", body: "[MAX 20 WORDS]" }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, `subheading: "[ONE-LINE DESCRIPTOR]"` plus 4 items: `{ subheading: "[STEP HEADING]", body: "[MAX 20 WORDS]" }`.
 
 ### 4.19 `block_list`
 
 - **Visual** — White bg, wide heading pair top, optional one-line `subheading` in **Poppins Regular 10pt** beneath the heading pair, 2–4 grey blocks stacked on the **left half only** (12.69 cm wide, 1.97 cm tall each). Right half left intentionally empty — do not fill it. Footer present.
 - **Best for** — Principles, brand pillars, value props, manifesto items — short labelled statements where breathing room is part of the visual identity.
 - **Avoid for** — Content that needs more than ~18 words per item (use `content_split` or `content_3col` with bullets).
-- **Required fields** — `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `blocks` (array of `{subheading, body}`).
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `blocks` (array of `{subheading, body}`).
 - **Limits** — 2–4 blocks. Slide-level `subheading` ≤10 words. Each block `subheading` 2–4 words. Body max 18 words — one statement per block.
-- **Mode A placeholder** — `subheading: "[ONE-LINE DESCRIPTOR]"` plus 3 blocks: `{ subheading: "[PRINCIPLE LABEL]", body: "[ONE LINE STATEMENT — MAX 18 WORDS]" }`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, `subheading: "[ONE-LINE DESCRIPTOR]"` plus 3 blocks: `{ subheading: "[PRINCIPLE LABEL]", body: "[ONE LINE STATEMENT — MAX 18 WORDS]" }`.
 
 ### 4.20 `our_team`
 
@@ -299,16 +300,16 @@ The script supports **20 slide types**. Each entry below covers visual character
   - Footer present.
 - **Best for** — Team intros, capability summaries, credentials, "who you'll work with" slides.
 - **Avoid for** — Single-person bios (use `image_right_third` with a photo instead).
-- **Required fields** — `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `team` (array of `{name, title, description}`), plus EITHER `extended_team` (same shape) OR `right_subheading` + `right_body`.
+- **Required fields** — `eyebrow_bold`, `eyebrow_regular`, `headline`, `subline`, optional `subheading` (Poppins Regular 10pt one-liner), `team` (array of `{name, title, description}`), plus EITHER `extended_team` (same shape) OR `right_subheading` + `right_body`.
 - **Optional overrides** — `left_label` (default `CORE TEAM`), `right_label` (default `EXTENDED TEAM`).
 - **Limits** — Up to 5 members per panel. `description` max 12 words per person. `right_body` max ~60 words.
-- **Mode A placeholder** — `subheading: "[ONE-LINE DESCRIPTOR]"`, `team`: 3 entries `{ name: "[FIRST LAST]", title: "[ROLE]", description: "[ONE LINE BIO — MAX 12 WORDS]" }`; `right_subheading: "[RIGHT PANEL LABEL]"`, `right_body: "[SUPPORTING COPY — MAX 60 WORDS]"`.
+- **Mode A placeholder** — `eyebrow_bold: "[EYEBROW BOLD]"`, `eyebrow_regular: "[EYEBROW REGULAR]"`, `headline`, `subline`, `subheading: "[ONE-LINE DESCRIPTOR]"`, `team`: 3 entries `{ name: "[FIRST LAST]", title: "[ROLE]", description: "[ONE LINE BIO — MAX 12 WORDS]" }`; `right_subheading: "[RIGHT PANEL LABEL]"`, `right_body: "[SUPPORTING COPY — MAX 60 WORDS]"`.
 
 ---
 
 ## 5. Deck blueprints
 
-Four starting points pulled from `deck-style-guide.md`. Each respects the **35 % variety cap** in §1.7 and shows a *varied* template mix — these are illustrative, not prescriptive. Customise freely, but never let one template dominate.
+Four starting points pulled from `deck-style-guide.md`. Each respects the **35 % variety cap** in §1.8 and shows a *varied* template mix — these are illustrative, not prescriptive. Customise freely, but never let one template dominate.
 
 ### Pitch deck (10 slides) — when winning a new client
 
@@ -420,7 +421,7 @@ Once the user approves the slide sequence (§3.4), generate the deck:
    - Mode B: same upload instructions **plus** a written summary of:
      - Slides where source was missing (and what's needed to fill them).
      - Sequence changes you recommend on a second pass.
-     - Any brand-compliance issues you couldn't resolve (e.g. user-supplied vocabulary that breaches §1.5).
+     - Any brand-compliance issues you couldn't resolve (e.g. user-supplied vocabulary that breaches §1.5 or missing eyebrow fields that breach §1.7).
 
 ---
 
